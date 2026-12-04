@@ -1,5 +1,5 @@
 # Multi-stage build for Study Shield Modulith
-FROM eclipse-temurin:21-jdk-jammy AS build
+FROM eclipse-temurin:25-jdk-jammy AS build
 
 WORKDIR /app
 
@@ -23,7 +23,7 @@ COPY ss-modulith/ ss-modulith/
 RUN chmod +x gradlew && ./gradlew :ss-modulith:bootJar --no-daemon
 
 # Runtime stage
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 
 WORKDIR /app
 

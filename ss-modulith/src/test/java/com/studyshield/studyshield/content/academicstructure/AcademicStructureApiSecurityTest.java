@@ -7,7 +7,7 @@ import com.studyshield.studyshield.user.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -101,7 +101,7 @@ class AcademicStructureApiSecurityTest {
                         .content("{\"loginId\":\"" + email + "\",\"password\":\"" + password + "\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
-        com.fasterxml.jackson.databind.JsonNode node = new com.fasterxml.jackson.databind.ObjectMapper()
+        tools.jackson.databind.JsonNode node = new tools.jackson.databind.ObjectMapper()
                 .readTree(result.getResponse().getContentAsString());
         return node.path("sessionId").asText();
     }

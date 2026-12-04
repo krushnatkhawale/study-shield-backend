@@ -12,6 +12,6 @@ services:
       - key: DB_PASSWORD
         sync: false
       - key: JAVA_VERSION
-        value: "21"
+        value: "25"
       - key: SPRING_JPA_HIBERNATE_DDL_AUTO
         value: "update"

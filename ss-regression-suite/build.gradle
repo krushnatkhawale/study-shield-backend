@@ -12,12 +12,12 @@ dependencies {
     testImplementation 'org.junit.platform:junit-platform-launcher'
     testImplementation 'org.junit.jupiter:junit-jupiter'
 
-    testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'io.rest-assured:rest-assured:6.0.0'
     testImplementation 'org.assertj:assertj-core'
 
     testImplementation 'io.qameta.allure:allure-cucumber7-jvm:2.32.0'
     testImplementation 'io.qameta.allure:allure-rest-assured:2.32.0'
-    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+    testImplementation 'tools.jackson.core:jackson-databind'
 }
 
 tasks.named('test', Test) {

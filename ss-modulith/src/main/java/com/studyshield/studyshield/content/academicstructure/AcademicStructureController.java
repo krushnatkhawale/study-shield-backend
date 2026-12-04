@@ -1,6 +1,6 @@
 package com.studyshield.studyshield.content.academicstructure;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.studyshield.studyshield.content.academicstructure.dto.LoadReport;
 import com.studyshield.studyshield.content.academicstructure.dto.PurgeReport;
 import com.studyshield.studyshield.content.academicstructure.dto.StructureStatus;
@@ -40,7 +40,7 @@ public class AcademicStructureController {
     private final AcademicStructurePurgeService purgeService;
     private final AcademicStructureFileSource fileSource;
     private final AcademicDataProperties properties;
-    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+    private final tools.jackson.databind.ObjectMapper objectMapper;
 
     public AcademicStructureController(
             AcademicStructureLoadService loadService,
@@ -48,7 +48,7 @@ public class AcademicStructureController {
             AcademicStructurePurgeService purgeService,
             AcademicStructureFileSource fileSource,
             AcademicDataProperties properties,
-            com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
+            tools.jackson.databind.ObjectMapper objectMapper) {
         this.loadService = loadService;
         this.exportService = exportService;
         this.purgeService = purgeService;

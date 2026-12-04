@@ -1,7 +1,7 @@
 package com.studyshield.studyshield.user.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.studyshield.studyshield.quizresult.dto.QuizResultRequest;
 import com.studyshield.studyshield.user.dto.auth.ClaimGuestDataRequest;
 import com.studyshield.studyshield.user.dto.auth.GuestAuthRequest;
@@ -9,7 +9,7 @@ import com.studyshield.studyshield.user.dto.auth.SignUpRequest;
 import com.studyshield.studyshield.user.dto.auth.StudentRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;

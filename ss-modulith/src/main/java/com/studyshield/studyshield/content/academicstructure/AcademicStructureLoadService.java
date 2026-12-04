@@ -1,7 +1,7 @@
 package com.studyshield.studyshield.content.academicstructure;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.studyshield.studyshield.content.academicstructure.dto.BoardClassRow;
 import com.studyshield.studyshield.content.academicstructure.dto.BoardRow;
 import com.studyshield.studyshield.content.academicstructure.dto.ClassLevelRow;
@@ -356,13 +356,15 @@ public class AcademicStructureLoadService {
                     if (row.id() != null) {
                         jdbcTemplate.update("INSERT INTO " + table
                                         + " (id, ordinal, slug, canonical_name, age_min_years, age_max_years,"
-                                        + " stage, notes) VALUES (?,?,?,?,?,?,?,?)",
+                                        + " stage, notes, created_at, updated_at)"
+                                        + " VALUES (?,?,?,?,?,?,?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.id(), row.ordinal(), row.slug(), row.canonicalName(),
                                 row.ageMinYears(), row.ageMaxYears(), row.stage(), row.notes());
                     } else {
                         jdbcTemplate.update("INSERT INTO " + table
                                         + " (ordinal, slug, canonical_name, age_min_years, age_max_years,"
-                                        + " stage, notes) VALUES (?,?,?,?,?,?,?)",
+                                        + " stage, notes, created_at, updated_at)"
+                                        + " VALUES (?,?,?,?,?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.ordinal(), row.slug(), row.canonicalName(),
                                 row.ageMinYears(), row.ageMaxYears(), row.stage(), row.notes());
                     }
@@ -371,10 +373,14 @@ public class AcademicStructureLoadService {
             case COUNTRIES -> {
                 for (CountryRow row : batch.countries()) {
                     if (row.id() != null) {
-                        jdbcTemplate.update("INSERT INTO " + table + " (id, iso2, name) VALUES (?,?,?)",
+                        jdbcTemplate.update("INSERT INTO " + table
+                                        + " (id, iso2, name, created_at, updated_at)"
+                                        + " VALUES (?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.id(), row.iso2().trim(), row.name());
                     } else {
-                        jdbcTemplate.update("INSERT INTO " + table + " (iso2, name) VALUES (?,?)",
+                        jdbcTemplate.update("INSERT INTO " + table
+                                        + " (iso2, name, created_at, updated_at)"
+                                        + " VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.iso2().trim(), row.name());
                     }
                 }
@@ -392,13 +398,15 @@ public class AcademicStructureLoadService {
                     if (row.id() != null) {
                         jdbcTemplate.update("INSERT INTO " + table
                                         + " (id, country_id, name, code, description, min_ordinal, max_ordinal,"
-                                        + " active) VALUES (?,?,?,?,?,?,?,?)",
+                                        + " active, created_at, updated_at)"
+                                        + " VALUES (?,?,?,?,?,?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.id(), countryId, row.name(), row.code().trim(), row.description(),
                                 row.minOrdinal(), row.maxOrdinal(), active);
                     } else {
                         jdbcTemplate.update("INSERT INTO " + table
                                         + " (country_id, name, code, description, min_ordinal, max_ordinal,"
-                                        + " active) VALUES (?,?,?,?,?,?,?)",
+                                        + " active, created_at, updated_at)"
+                                        + " VALUES (?,?,?,?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 countryId, row.name(), row.code().trim(), row.description(),
                                 row.minOrdinal(), row.maxOrdinal(), active);
                     }
@@ -410,11 +418,13 @@ public class AcademicStructureLoadService {
                     Long levelId = classLevelRepository.findByOrdinal(row.classOrdinal()).orElseThrow().getId();
                     if (row.id() != null) {
                         jdbcTemplate.update("INSERT INTO " + table
-                                        + " (id, board_id, class_level_id, display_name) VALUES (?,?,?,?)",
+                                        + " (id, board_id, class_level_id, display_name, created_at, updated_at)"
+                                        + " VALUES (?,?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.id(), boardId, levelId, row.displayName());
                     } else {
                         jdbcTemplate.update("INSERT INTO " + table
-                                        + " (board_id, class_level_id, display_name) VALUES (?,?,?)",
+                                        + " (board_id, class_level_id, display_name, created_at, updated_at)"
+                                        + " VALUES (?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 boardId, levelId, row.displayName());
                     }
                 }
@@ -425,11 +435,13 @@ public class AcademicStructureLoadService {
                     int displayOrder = row.displayOrder() == null ? 0 : row.displayOrder();
                     if (row.id() != null) {
                         jdbcTemplate.update("INSERT INTO " + table
-                                        + " (id, code, name, description, active, display_order) VALUES (?,?,?,?,?,?)",
+                                        + " (id, code, name, description, active, display_order, created_at, updated_at)"
+                                        + " VALUES (?,?,?,?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.id(), row.code().trim(), row.name(), row.description(), active, displayOrder);
                     } else {
                         jdbcTemplate.update("INSERT INTO " + table
-                                        + " (code, name, description, active, display_order) VALUES (?,?,?,?,?)",
+                                        + " (code, name, description, active, display_order, created_at, updated_at)"
+                                        + " VALUES (?,?,?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.code().trim(), row.name(), row.description(), active, displayOrder);
                     }
                 }
@@ -444,11 +456,13 @@ public class AcademicStructureLoadService {
                     Long subjectId = subjectRepository.findByCode(row.subjectCode().trim()).orElseThrow().getId();
                     if (row.id() != null) {
                         jdbcTemplate.update("INSERT INTO " + table
-                                        + " (id, board_class_id, subject_id) VALUES (?,?,?)",
+                                        + " (id, board_class_id, subject_id, created_at, updated_at)"
+                                        + " VALUES (?,?,?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 row.id(), boardClassId, subjectId);
                     } else {
                         jdbcTemplate.update("INSERT INTO " + table
-                                        + " (board_class_id, subject_id) VALUES (?,?)",
+                                        + " (board_class_id, subject_id, created_at, updated_at)"
+                                        + " VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                                 boardClassId, subjectId);
                     }
                 }

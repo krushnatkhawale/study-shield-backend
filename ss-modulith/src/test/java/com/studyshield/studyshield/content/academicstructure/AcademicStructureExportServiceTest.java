@@ -1,7 +1,7 @@
 package com.studyshield.studyshield.content.academicstructure;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.studyshield.studyshield.content.repository.BoardClassRepository;
 import com.studyshield.studyshield.content.repository.BoardClassSubjectRepository;
 import com.studyshield.studyshield.content.repository.BoardRepository;
@@ -111,10 +111,10 @@ class AcademicStructureExportServiceTest {
         if (!node.isObject()) {
             return node;
         }
-        var factory = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance;
+        var factory = tools.jackson.databind.node.JsonNodeFactory.instance;
         var sorted = factory.objectNode();
         java.util.List<String> fields = new java.util.ArrayList<>();
-        node.fieldNames().forEachRemaining(fields::add);
+        node.propertyNames().forEach(fields::add);
         fields.sort(String::compareTo);
         for (String field : fields) {
             JsonNode value = node.get(field);
@@ -122,7 +122,7 @@ class AcademicStructureExportServiceTest {
                 continue;
             }
             if (value.isNumber()) {
-                sorted.set(field, new com.fasterxml.jackson.databind.node.DecimalNode(
+                sorted.set(field, new tools.jackson.databind.node.DecimalNode(
                         new java.math.BigDecimal(value.asText()).stripTrailingZeros()));
             } else if (value.isObject()) {
                 sorted.set(field, withoutNulls(value));

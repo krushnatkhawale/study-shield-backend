@@ -1,6 +1,6 @@
 package com.studyshield.regression.steps;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.studyshield.regression.client.AuthApi;
 import com.studyshield.regression.client.QuizResultApi;
 import com.studyshield.regression.context.AuthContext;

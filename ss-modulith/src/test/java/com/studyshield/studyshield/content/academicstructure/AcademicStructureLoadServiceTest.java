@@ -1,7 +1,7 @@
 package com.studyshield.studyshield.content.academicstructure;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.studyshield.studyshield.content.academicstructure.dto.LoadReport;
 import com.studyshield.studyshield.content.entity.Country;
 import com.studyshield.studyshield.content.repository.BoardClassRepository;
