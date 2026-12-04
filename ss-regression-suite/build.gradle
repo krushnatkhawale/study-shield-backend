@@ -21,6 +21,7 @@ dependencies {
 }
 
 tasks.named('test', Test) {
+    dependsOn ':ss-modulith:bootJar'
     useJUnitPlatform()
     systemProperty 'cucumber.filter.tags',
             System.getenv('CUCUMBER_FILTER_TAGS')
