@@ -2,6 +2,14 @@ spring:
   application:
     name: study-shield
 
+  jackson:
+    deserialization:
+      # Jackson 3 rejects a missing or null JSON value for a primitive field
+      # (int/boolean) by default; Jackson 2 mapped it to the primitive default
+      # (0/false). Request DTOs rely on omitted optional primitives, so keep
+      # the Jackson 2 behaviour.
+      fail-on-null-for-primitives: false
+
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/studyshield}
     username: ${DB_USERNAME:postgres}
