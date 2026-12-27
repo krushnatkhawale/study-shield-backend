@@ -61,6 +61,8 @@ class QuestionWriteAdminOnlyTest {
             ]
             """;
 
+    private static final String NURSERY_SEED_MARKER = "Curated nursery: What is 1 + 1?";
+
     private static final String ADMIN_LOAD = """
             [
               {"boardCode":"ALL","className":"Class 3","subject":"Math","questionText":"Admin load check: 7 + 5 = ?","questionType":"SINGLE_CHOICE","correctAnswer":"12","options":["12","11","13","10"],"orderIndex":0},
@@ -71,12 +73,11 @@ class QuestionWriteAdminOnlyTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserService userService;
     @Autowired private QuestionRepository questionRepository;
+    @Autowired private com.studyshield.studyshield.content.repository.ClassLevelRepository classLevelRepository;
     private final ObjectMapper mapper = new ObjectMapper();
 
     private String parentToken;
     private String adminToken;
-
-    private static boolean seeded = false;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -89,14 +90,29 @@ class QuestionWriteAdminOnlyTest {
         }
         parentToken = signIn(PARENT_EMAIL, PARENT_PASSWORD, "/api/auth/signin");
         adminToken = signIn(ADMIN_EMAIL, ADMIN_PASSWORD, "/api/auth/admin-signin");
-        if (!seeded) {
-            // The test profile does not seed the academic structure; load it as the admin first.
-            mockMvc.perform(post("/api/v1/academic-structure/load/all").header("Authorization", bearer(adminToken)))
-                    .andExpect(status().isOk());
+        ensureAcademicStructureAndNurserySeed();
+    }
+
+    /**
+     * The test database is shared by all test classes. Other classes may already have loaded the
+     * academic structure (then the initialize-only load answers 409), or purged it (then it must be
+     * loaded again). Accept both, and seed the Nursery questions only when they are missing.
+     * Nothing here purges shared tables.
+     */
+    private void ensureAcademicStructureAndNurserySeed() throws Exception {
+        int loadStatus = mockMvc.perform(post("/api/v1/academic-structure/load/all")
+                        .header("Authorization", bearer(adminToken)))
+                .andReturn().getResponse().getStatus();
+        assertThat(loadStatus).as("academic-structure load: 200 when empty, 409 when already loaded")
+                .isIn(200, 409);
+        assertThat(classLevelRepository.count()).as("academic structure present").isGreaterThan(0);
+
+        boolean nurserySeeded = questionRepository.findAll().stream()
+                .anyMatch(q -> NURSERY_SEED_MARKER.equals(q.getQuestionText()));
+        if (!nurserySeeded) {
             mockMvc.perform(post("/api/v1/questions/load").header("Authorization", bearer(adminToken))
                             .contentType(MediaType.APPLICATION_JSON).content(NURSERY_SEED))
                     .andExpect(status().isCreated());
-            seeded = true;
         }
     }
 
@@ -111,7 +127,6 @@ class QuestionWriteAdminOnlyTest {
                 users.delete(users.findByEmail(email).getId());
             }
         }
-        seeded = false;
     }
 
     @Test
