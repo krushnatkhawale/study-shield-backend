@@ -10,10 +10,13 @@ public class ContentApi {
     private static final Logger log = LoggerFactory.getLogger(ContentApi.class);
     private final GatewayClient client;
     private final ScenarioContext context;
+    private final com.studyshield.regression.support.AdminTokenSupport adminToken;
 
-    public ContentApi(GatewayClient client, ScenarioContext context) {
+    public ContentApi(GatewayClient client, ScenarioContext context,
+                      com.studyshield.regression.support.AdminTokenSupport adminToken) {
         this.client = client;
         this.context = context;
+        this.adminToken = adminToken;
     }
 
     public Response createBoard(String json) {
@@ -105,7 +108,8 @@ public class ContentApi {
     }
 
     public Response createQuestion(String json) {
-        return client.post("/api/v1/questions", json);
+        // Question writes are ADMIN-only (FEAT-1793562293589).
+        return adminToken.asAdmin(() -> client.post("/api/v1/questions", json));
     }
 
     public Response issueQuizBundle(String json) {
@@ -125,7 +129,7 @@ public class ContentApi {
     }
 
     public Response deleteQuestion(Long id) {
-        return client.delete("/api/v1/questions/" + id);
+        return adminToken.asAdmin(() -> client.delete("/api/v1/questions/" + id));
     }
 
     public Response deleteQuiz(Long id) {
