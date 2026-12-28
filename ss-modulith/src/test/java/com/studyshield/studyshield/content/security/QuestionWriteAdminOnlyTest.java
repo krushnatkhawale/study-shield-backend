@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * An admin token can still load, with the existing skip-duplicates behavior.
  * The Nursery bundle a parent fetches keeps the same question texts after a parent login.
  */
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:QuestionWriteAdminOnlyTest;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class QuestionWriteAdminOnlyTest {
