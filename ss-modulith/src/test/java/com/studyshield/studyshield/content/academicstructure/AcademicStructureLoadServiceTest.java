@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Load is initialize-only: JSON files (or an uploaded document) seed empty tables,
  * parents are never stub-created, ids round-trip, and identity sequences stay usable.
  */
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:AcademicStructureLoadServiceTest;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @ActiveProfiles("test")
 class AcademicStructureLoadServiceTest {
 

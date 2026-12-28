@@ -40,6 +40,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/admin-users/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/academic-structure/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/quiz-bundles/rebuild-catalog").hasRole("ADMIN")
+                        // FEAT-1793562293589: only admins write the question bank. Parents read questions
+                        // and request quiz bundles as before.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/questions", "/api/v1/questions/",
+                                "/api/v1/questions/bulk", "/api/v1/questions/load").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/questions/*/assign-quiz").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/questions/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/questions/*").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))

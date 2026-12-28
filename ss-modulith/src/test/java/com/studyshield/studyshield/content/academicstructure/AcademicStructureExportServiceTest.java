@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * so {@code load(export(x))} round-trips and git diffs stay clean. Empty tables are
  * a conflict — there is nothing to back up.
  */
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:AcademicStructureExportServiceTest;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @ActiveProfiles("test")
 class AcademicStructureExportServiceTest {
 

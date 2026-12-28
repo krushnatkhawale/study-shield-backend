@@ -12,11 +12,14 @@ public class CleanupService {
     private final GatewayClient client;
     private final SuiteConfig config;
     private final IdRegistry registry;
+    private final AdminTokenSupport adminToken;
 
-    public CleanupService(GatewayClient client, SuiteConfig config, IdRegistry registry) {
+    public CleanupService(GatewayClient client, SuiteConfig config, IdRegistry registry,
+                          AdminTokenSupport adminToken) {
         this.client = client;
         this.config = config;
         this.registry = registry;
+        this.adminToken = adminToken;
     }
 
     public void cleanupAll() {
@@ -29,7 +32,11 @@ public class CleanupService {
 
         deleteInOrder("attempt-answer", "/api/v1/quiz-attempts/answers/");
         deleteInOrder("quiz-attempt", "/api/v1/quiz-attempts/");
-        deleteInOrder("question", "/api/v1/questions/");
+        // Question deletes are ADMIN-only (FEAT-1793562293589).
+        adminToken.asAdmin(() -> {
+            deleteInOrder("question", "/api/v1/questions/");
+            return null;
+        });
         deleteInOrder("quiz", "/api/v1/quizzes/");
         deleteInOrder("content-pack", "/api/v1/content-packs/");
         deleteInOrder("subject", "/api/v1/subjects/");

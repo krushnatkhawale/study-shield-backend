@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * The academic-structure data loop is ADMIN-only: anonymous callers get 401,
  * mobile-role callers get 403, admins get through.
  */
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:AcademicStructureApiSecurityTest;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class AcademicStructureApiSecurityTest {
