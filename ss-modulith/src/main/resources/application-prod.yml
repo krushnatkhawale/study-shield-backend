@@ -16,3 +16,10 @@ spring:
       # sql/schema.sql alters "ss-prod" (and may truncate legacy tables), so a production
       # boot does not run it. Apply schema changes to "ss-prod" as a separate migration.
       mode: never
+
+management:
+  endpoint:
+    health:
+      # FEAT-1793562293592: production health reports status only.
+      show-details: never
+      show-components: never

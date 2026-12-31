@@ -4,6 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,9 +20,20 @@ import java.util.List;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtProvider jwtProvider;
+    private final boolean prod;
 
     public JwtAuthFilter(JwtProvider jwtProvider) {
+        this(jwtProvider, false);
+    }
+
+    @Autowired
+    public JwtAuthFilter(JwtProvider jwtProvider, Environment environment) {
+        this(jwtProvider, environment.matchesProfiles("prod"));
+    }
+
+    private JwtAuthFilter(JwtProvider jwtProvider, boolean prod) {
         this.jwtProvider = jwtProvider;
+        this.prod = prod;
     }
 
     @Override
@@ -57,6 +70,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
+        // In production, documentation requires an admin token, so read the Bearer token there.
+        if (prod && (path.startsWith("/swagger-ui") || path.startsWith("/api-docs")
+                || path.startsWith("/v3/api-docs") || path.startsWith("/webjars")
+                || path.startsWith("/scalar"))) {
+            return false;
+        }
         // Allow /api/auth/ endpoints (like signin, signup, and validate) to
         // bypass the filter so they can be handled by the AuthController.
         return path.startsWith("/api/auth/")
