@@ -1,5 +1,8 @@
 spring:
   jpa:
+    hibernate:
+      # FEAT-1793560481379: production only checks the existing schema and fails on drift.
+      ddl-auto: validate
     properties:
       hibernate:
         # Production schema. Activate with SPRING_PROFILES_ACTIVE=prod
@@ -8,3 +11,8 @@ spring:
         # Both schemas currently live in the same Postgres database; when prod
         # moves to its own database, point DATABASE_URL at it in this profile.
         default_schema: '"ss-prod"'
+  sql:
+    init:
+      # sql/schema.sql alters "ss-prod" (and may truncate legacy tables), so a production
+      # boot does not run it. Apply schema changes to "ss-prod" as a separate migration.
+      mode: never
