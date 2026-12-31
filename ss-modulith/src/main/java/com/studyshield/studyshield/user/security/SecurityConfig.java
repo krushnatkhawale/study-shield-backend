@@ -1,6 +1,7 @@
 package com.studyshield.studyshield.user.security;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -26,11 +27,22 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment environment) throws Exception {
+        boolean prod = environment.matchesProfiles("prod");
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> {
+                    if (prod) {
+                        // FEAT-1793562293592: in production only admins can read API documentation.
+                        auth.requestMatchers(
+                                "/swagger-ui", "/swagger-ui/**", "/swagger-ui.html", "/swagger-ui.html/**",
+                                "/api-docs", "/api-docs/**", "/api-docs.yaml", "/api-docs.yaml/**",
+                                "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml", "/v3/api-docs.yaml/**",
+                                "/webjars/**", "/scalar", "/scalar/**"
+                        ).hasRole("ADMIN");
+                    }
+                    auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/api-docs/**").permitAll()
@@ -47,8 +59,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/questions/*/assign-quiz").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/questions/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/questions/*").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated();
+                })
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
